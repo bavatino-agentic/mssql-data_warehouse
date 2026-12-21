@@ -18,7 +18,7 @@ DECLARE @ResetDatabase BIT = 0;
 IF '$(ResetDatabase)' = '1'
     SET @ResetDatabase = 1;
 ELSE IF '$(ResetDatabase)' NOT IN ('', '0', '$(ResetDatabase)')
-    THROW 50001, 'ResetDatabase must be 0 or 1.', 1;
+    RAISERROR ('ResetDatabase must be 0 or 1.', 16, 1);
 
 IF @ResetDatabase = 1
 BEGIN

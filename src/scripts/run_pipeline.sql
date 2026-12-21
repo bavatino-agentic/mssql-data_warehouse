@@ -9,7 +9,7 @@ GO
 DECLARE @SourceRoot NVARCHAR(4000) = N'$(SourceRoot)';
 
 IF NULLIF(@SourceRoot, N'') IS NULL OR @SourceRoot = N'$(SourceRoot)'
-    THROW 50002, 'Pass a SQL Server-visible SourceRoot SQLCMD variable.', 1;
+    RAISERROR ('Pass a SQL Server-visible SourceRoot SQLCMD variable.', 16, 1);
 
 BEGIN TRY
     EXEC bronze.ddl_bronze;
@@ -19,6 +19,6 @@ BEGIN TRY
     EXEC silver.load_silver;
 END TRY
 BEGIN CATCH
-    THROW;
+    RAISERROR ('Data warehouse pipeline execution failed.', 16, 1);
 END CATCH;
 GO

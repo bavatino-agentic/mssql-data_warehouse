@@ -156,6 +156,6 @@ BEGIN
 		PRINT 'Error Number: ' + CAST(ERROR_NUMBER() AS NVARCHAR(20));
 		PRINT 'Error State: ' + CAST(ERROR_STATE() AS NVARCHAR(20));
 		PRINT '=========================================='
-		THROW;
+		RAISERROR ('Error occurred during bronze layer creation.', 16, 1);
 	END CATCH
 END

@@ -29,10 +29,10 @@ AS
 BEGIN
     SET NOCOUNT ON;
     IF NULLIF(@SourceRoot, N'') IS NULL
-        THROW 50002, 'SourceRoot is required.', 1;
+        RAISERROR ('SourceRoot is required.', 16, 1);
 
 	DECLARE @start_time DATETIME, @end_time DATETIME, @batch_start_time DATETIME, @batch_end_time DATETIME; 
-	DECLARE @source_file NVARCHAR(4000);
+	DECLARE @source_file NVARCHAR(4000), @bulk_sql NVARCHAR(4000);
 	SET @SourceRoot = RTRIM(REPLACE(@SourceRoot, '/', '\'));
 	IF RIGHT(@SourceRoot, 1) != '\'
 		SET @SourceRoot += '\';
@@ -53,13 +53,8 @@ BEGIN
 
 		PRINT '>> Inserting Data Into: bronze.crm_cust_info';
 		SET @source_file = @SourceRoot + N'source_crm\cust_info.csv';
-		BULK INSERT bronze.crm_cust_info
-		FROM @source_file
-		WITH (
-			FIRSTROW = 2,
-			FIELDTERMINATOR = ',',
-			TABLOCK
-		);
+		SET @bulk_sql = N'BULK INSERT bronze.crm_cust_info FROM ''' + REPLACE(@source_file, '''', '''''') + N''' WITH (FIRSTROW = 2, FIELDTERMINATOR = ' + CHAR(39) + ',' + CHAR(39) + N', TABLOCK)';
+		EXEC (@bulk_sql);
 		SET @end_time = GETDATE();
 		PRINT '>> Load Duration: ' + CAST(DATEDIFF(second, @start_time, @end_time) AS NVARCHAR) + ' seconds';
 		PRINT '>> -------------';
@@ -71,13 +66,8 @@ BEGIN
 
 		PRINT '>> Inserting Data Into: bronze.crm_prd_info';
 		SET @source_file = @SourceRoot + N'source_crm\prd_info.csv';
-		BULK INSERT bronze.crm_prd_info
-		FROM @source_file
-		WITH (
-			FIRSTROW = 2,
-			FIELDTERMINATOR = ',',
-			TABLOCK
-		);
+		SET @bulk_sql = N'BULK INSERT bronze.crm_prd_info FROM ''' + REPLACE(@source_file, '''', '''''') + N''' WITH (FIRSTROW = 2, FIELDTERMINATOR = ' + CHAR(39) + ',' + CHAR(39) + N', TABLOCK)';
+		EXEC (@bulk_sql);
 		SET @end_time = GETDATE();
 		PRINT '>> Load Duration: ' + CAST(DATEDIFF(second, @start_time, @end_time) AS NVARCHAR) + ' seconds';
 		PRINT '>> -------------';
@@ -88,13 +78,8 @@ BEGIN
 		TRUNCATE TABLE bronze.crm_sales_details;
 		PRINT '>> Inserting Data Into: bronze.crm_sales_details';
 		SET @source_file = @SourceRoot + N'source_crm\sales_details.csv';
-		BULK INSERT bronze.crm_sales_details
-		FROM @source_file
-		WITH (
-			FIRSTROW = 2,
-			FIELDTERMINATOR = ',',
-			TABLOCK
-		);
+		SET @bulk_sql = N'BULK INSERT bronze.crm_sales_details FROM ''' + REPLACE(@source_file, '''', '''''') + N''' WITH (FIRSTROW = 2, FIELDTERMINATOR = ' + CHAR(39) + ',' + CHAR(39) + N', TABLOCK)';
+		EXEC (@bulk_sql);
 		SET @end_time = GETDATE();
 		PRINT '>> Load Duration: ' + CAST(DATEDIFF(second, @start_time, @end_time) AS NVARCHAR) + ' seconds';
 		PRINT '>> -------------';
@@ -109,13 +94,8 @@ BEGIN
 		TRUNCATE TABLE bronze.erp_loc;
 		PRINT '>> Inserting Data Into: bronze.erp_loc';
 		SET @source_file = @SourceRoot + N'source_erp\loc_a101.csv';
-		BULK INSERT bronze.erp_loc
-		FROM @source_file
-		WITH (
-			FIRSTROW = 2,
-			FIELDTERMINATOR = ',',
-			TABLOCK
-		);
+		SET @bulk_sql = N'BULK INSERT bronze.erp_loc FROM ''' + REPLACE(@source_file, '''', '''''') + N''' WITH (FIRSTROW = 2, FIELDTERMINATOR = ' + CHAR(39) + ',' + CHAR(39) + N', TABLOCK)';
+		EXEC (@bulk_sql);
 		SET @end_time = GETDATE();
 		PRINT '>> Load Duration: ' + CAST(DATEDIFF(second, @start_time, @end_time) AS NVARCHAR) + ' seconds';
 		PRINT '>> -------------';
@@ -126,13 +106,8 @@ BEGIN
 		TRUNCATE TABLE bronze.erp_cust;
 		PRINT '>> Inserting Data Into: bronze.erp_cust';
 		SET @source_file = @SourceRoot + N'source_erp\cust_az12.csv';
-		BULK INSERT bronze.erp_cust
-		FROM @source_file
-		WITH (
-			FIRSTROW = 2,
-			FIELDTERMINATOR = ',',
-			TABLOCK
-		);
+		SET @bulk_sql = N'BULK INSERT bronze.erp_cust FROM ''' + REPLACE(@source_file, '''', '''''') + N''' WITH (FIRSTROW = 2, FIELDTERMINATOR = ' + CHAR(39) + ',' + CHAR(39) + N', TABLOCK)';
+		EXEC (@bulk_sql);
 		SET @end_time = GETDATE();
 		PRINT '>> Load Duration: ' + CAST(DATEDIFF(second, @start_time, @end_time) AS NVARCHAR) + ' seconds';
 		PRINT '>> -------------';
@@ -143,13 +118,8 @@ BEGIN
 		TRUNCATE TABLE bronze.erp_px_cat;
 		PRINT '>> Inserting Data Into: bronze.erp_px_cat';
 		SET @source_file = @SourceRoot + N'source_erp\px_cat_g1v2.csv';
-		BULK INSERT bronze.erp_px_cat
-		FROM @source_file
-		WITH (
-			FIRSTROW = 2,
-			FIELDTERMINATOR = ',',
-			TABLOCK
-		);
+		SET @bulk_sql = N'BULK INSERT bronze.erp_px_cat FROM ''' + REPLACE(@source_file, '''', '''''') + N''' WITH (FIRSTROW = 2, FIELDTERMINATOR = ' + CHAR(39) + ',' + CHAR(39) + N', TABLOCK)';
+		EXEC (@bulk_sql);
 		SET @end_time = GETDATE();
 		PRINT '>> Load Duration: ' + CAST(DATEDIFF(second, @start_time, @end_time) AS NVARCHAR) + ' seconds';
 		PRINT '>> -------------';
@@ -167,6 +137,6 @@ BEGIN
 		PRINT 'Error Number: ' + CAST(ERROR_NUMBER() AS NVARCHAR(20));
 		PRINT 'Error State: ' + CAST(ERROR_STATE() AS NVARCHAR(20));
 		PRINT '=========================================='
-		THROW;
+		RAISERROR ('Error occurred during bronze layer load.', 16, 1);
 	END CATCH
 END

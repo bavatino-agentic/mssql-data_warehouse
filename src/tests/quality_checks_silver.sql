@@ -117,38 +117,38 @@ WHERE sls_sales != sls_quantity * sls_price
 ORDER BY sls_sales, sls_quantity, sls_price;
 
 -- ====================================================================
--- Checking 'silver.erp_cust_az12'
+-- Checking 'silver.erp_cust'
 -- ====================================================================
 -- Identify Out-of-Range Dates
 -- Expectation: Birthdates between 1924-01-01 and Today
 SELECT DISTINCT 
     bdate 
-FROM silver.erp_cust_az12
+FROM silver.erp_cust
 WHERE bdate < '1924-01-01' 
    OR bdate > GETDATE();
 
 -- Data Standardization & Consistency
 SELECT DISTINCT 
     gen 
-FROM silver.erp_cust_az12;
+FROM silver.erp_cust;
 
 -- ====================================================================
--- Checking 'silver.erp_loc_a101'
+-- Checking 'silver.erp_loc'
 -- ====================================================================
 -- Data Standardization & Consistency
 SELECT DISTINCT 
     cntry 
-FROM silver.erp_loc_a101
+FROM silver.erp_loc
 ORDER BY cntry;
 
 -- ====================================================================
--- Checking 'silver.erp_px_cat_g1v2'
+-- Checking 'silver.erp_px_cat'
 -- ====================================================================
 -- Check for Unwanted Spaces
 -- Expectation: No Results
 SELECT 
     * 
-FROM silver.erp_px_cat_g1v2
+FROM silver.erp_px_cat
 WHERE cat != TRIM(cat) 
    OR subcat != TRIM(subcat) 
    OR maintenance != TRIM(maintenance);
@@ -156,4 +156,4 @@ WHERE cat != TRIM(cat)
 -- Data Standardization & Consistency
 SELECT DISTINCT 
     maintenance 
-FROM silver.erp_px_cat_g1v2;
+FROM silver.erp_px_cat;

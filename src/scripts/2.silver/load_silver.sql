@@ -261,8 +261,9 @@ BEGIN
 		PRINT '=========================================='
 		PRINT 'ERROR OCCURED DURING LOADING BRONZE LAYER'
 		PRINT 'Error Message: ' + ERROR_MESSAGE();
-		PRINT 'Error Message: ' + CAST (ERROR_NUMBER() AS NVARCHAR);
-		PRINT 'Error Message: ' + CAST (ERROR_STATE() AS NVARCHAR);
+		PRINT 'Error Number: ' + CAST(ERROR_NUMBER() AS NVARCHAR(20));
+		PRINT 'Error State: ' + CAST(ERROR_STATE() AS NVARCHAR(20));
 		PRINT '=========================================='
+		THROW;
 	END CATCH
 END

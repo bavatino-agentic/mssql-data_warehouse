@@ -88,11 +88,12 @@ GO
 
 CREATE VIEW gold.fact_sales AS
 SELECT 
-    ROW_NUMBER() 
-        OVER(ORDER BY s.sls_order_dt) AS order_key, -- Surrogate key
+    ROW_NUMBER() OVER (ORDER BY s.sls_order_dt, s.sls_ord_num) AS order_key,
     s.sls_ord_num       AS  order_code,
-    i.prd_key           AS  product_code,
-    c.cst_key           AS  customer_code,
+    p.product_key       AS  product_key,
+    c.customer_key      AS  customer_key,
+    s.sls_prd_key       AS  product_code,
+    ci.cst_key          AS  customer_code,
     s.sls_order_dt      AS  order_date,
     s.sls_ship_dt       AS  shipping_date,
     s.sls_due_dt        AS  due_date,
@@ -100,16 +101,20 @@ SELECT
     s.sls_quantity      AS  quantity,
     s.sls_price         AS  price
 FROM silver.crm_sales_details s
-LEFT JOIN silver.crm_cust_info c
-    ON s.sls_cust_id = c.cst_id
-LEFT JOIN silver.crm_prd_info i
-    ON s.sls_prd_key = i.prd_key;
+LEFT JOIN silver.crm_cust_info ci
+   ON s.sls_cust_id = ci.cst_id
+LEFT JOIN gold.dim_customers c
+   ON ci.cst_key = c.customer_code
+LEFT JOIN silver.crm_prd_info pi
+   ON s.sls_prd_key = pi.prd_key
+LEFT JOIN gold.dim_products p
+   ON pi.prd_key = p.product_code;
 GO
 
 -- =============================================================================
 -- Create Product Sold Table: gold.product_sold
 -- =============================================================================
-IF OBJECT_ID('gold.gold.product_sold', 'V') IS NOT NULL
+IF OBJECT_ID('gold.product_sold', 'V') IS NOT NULL
     DROP VIEW gold.product_sold;
 GO
 

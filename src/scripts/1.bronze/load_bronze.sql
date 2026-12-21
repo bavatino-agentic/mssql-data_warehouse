@@ -23,10 +23,19 @@ GO
 USE DataWarehouse;
 GO
 
-CREATE OR ALTER PROCEDURE bronze.load_bronze AS
+CREATE OR ALTER PROCEDURE bronze.load_bronze
+    @SourceRoot NVARCHAR(4000)
+AS
 BEGIN
+    SET NOCOUNT ON;
+    IF NULLIF(@SourceRoot, N'') IS NULL
+        THROW 50002, 'SourceRoot is required.', 1;
 
 	DECLARE @start_time DATETIME, @end_time DATETIME, @batch_start_time DATETIME, @batch_end_time DATETIME; 
+	DECLARE @source_file NVARCHAR(4000);
+	SET @SourceRoot = RTRIM(REPLACE(@SourceRoot, '/', '\'));
+	IF RIGHT(@SourceRoot, 1) != '\'
+		SET @SourceRoot += '\';
 	BEGIN TRY
 		SET @batch_start_time = GETDATE();
 		PRINT '================================================';
@@ -43,8 +52,9 @@ BEGIN
 		TRUNCATE TABLE bronze.crm_cust_info;
 
 		PRINT '>> Inserting Data Into: bronze.crm_cust_info';
+		SET @source_file = @SourceRoot + N'source_crm\cust_info.csv';
 		BULK INSERT bronze.crm_cust_info
-		FROM 'C:\Project\PD\mssql-data-warehouse\datasets\source_crm\cust_info.csv'
+		FROM @source_file
 		WITH (
 			FIRSTROW = 2,
 			FIELDTERMINATOR = ',',
@@ -60,8 +70,9 @@ BEGIN
 		TRUNCATE TABLE bronze.crm_prd_info;
 
 		PRINT '>> Inserting Data Into: bronze.crm_prd_info';
+		SET @source_file = @SourceRoot + N'source_crm\prd_info.csv';
 		BULK INSERT bronze.crm_prd_info
-		FROM 'C:\Project\PD\mssql-data-warehouse\datasets\source_crm\prd_info.csv'
+		FROM @source_file
 		WITH (
 			FIRSTROW = 2,
 			FIELDTERMINATOR = ',',
@@ -76,8 +87,9 @@ BEGIN
 		PRINT '>> Truncating Table: bronze.crm_sales_details';
 		TRUNCATE TABLE bronze.crm_sales_details;
 		PRINT '>> Inserting Data Into: bronze.crm_sales_details';
+		SET @source_file = @SourceRoot + N'source_crm\sales_details.csv';
 		BULK INSERT bronze.crm_sales_details
-		FROM 'C:\Project\PD\mssql-data-warehouse\datasets\source_crm\sales_details.csv'
+		FROM @source_file
 		WITH (
 			FIRSTROW = 2,
 			FIELDTERMINATOR = ',',
@@ -96,8 +108,9 @@ BEGIN
 		PRINT '>> Truncating Table: bronze.erp_loc';
 		TRUNCATE TABLE bronze.erp_loc;
 		PRINT '>> Inserting Data Into: bronze.erp_loc';
+		SET @source_file = @SourceRoot + N'source_erp\loc_a101.csv';
 		BULK INSERT bronze.erp_loc
-		FROM 'C:\Project\PD\mssql-data-warehouse\datasets\source_erp\loc_a101.csv'
+		FROM @source_file
 		WITH (
 			FIRSTROW = 2,
 			FIELDTERMINATOR = ',',
@@ -112,8 +125,9 @@ BEGIN
 		PRINT '>> Truncating Table: bronze.erp_cust';
 		TRUNCATE TABLE bronze.erp_cust;
 		PRINT '>> Inserting Data Into: bronze.erp_cust';
+		SET @source_file = @SourceRoot + N'source_erp\cust_az12.csv';
 		BULK INSERT bronze.erp_cust
-		FROM 'C:\Project\PD\mssql-data-warehouse\datasets\source_erp\cust_az12.csv'
+		FROM @source_file
 		WITH (
 			FIRSTROW = 2,
 			FIELDTERMINATOR = ',',
@@ -128,8 +142,9 @@ BEGIN
 		PRINT '>> Truncating Table: bronze.erp_px_cat';
 		TRUNCATE TABLE bronze.erp_px_cat;
 		PRINT '>> Inserting Data Into: bronze.erp_px_cat';
+		SET @source_file = @SourceRoot + N'source_erp\px_cat_g1v2.csv';
 		BULK INSERT bronze.erp_px_cat
-		FROM 'C:\Project\PD\mssql-data-warehouse\datasets\source_erp\px_cat_g1v2.csv'
+		FROM @source_file
 		WITH (
 			FIRSTROW = 2,
 			FIELDTERMINATOR = ',',
@@ -148,9 +163,10 @@ BEGIN
 	BEGIN CATCH
 		PRINT '=========================================='
 		PRINT 'ERROR OCCURED DURING LOADING BRONZE LAYER'
-		PRINT 'Error Message' + ERROR_MESSAGE();
-		PRINT 'Error Message' + CAST (ERROR_NUMBER() AS NVARCHAR);
-		PRINT 'Error Message' + CAST (ERROR_STATE() AS NVARCHAR);
+		PRINT 'Error Message: ' + ERROR_MESSAGE();
+		PRINT 'Error Number: ' + CAST(ERROR_NUMBER() AS NVARCHAR(20));
+		PRINT 'Error State: ' + CAST(ERROR_STATE() AS NVARCHAR(20));
 		PRINT '=========================================='
+		THROW;
 	END CATCH
 END

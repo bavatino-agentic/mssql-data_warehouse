@@ -2,12 +2,15 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"label": "sqlproj: Build DataWarehouse",
+			"label": "DataWarehouse: Deploy",
 			"type": "process",
-			"command": "dotnet",
+			"command": "powershell",
 			"args": [
-				"build",
-				"c:/Users/phuong.dang/Downloads/sql-data-warehouse-project/DataWarehouse/DataWarehouse.sqlproj"
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"${workspaceFolder}/deploy.ps1"
 			],
 			"problemMatcher": "$sqlproj-problem-matcher",
 			"isBackground": true,
